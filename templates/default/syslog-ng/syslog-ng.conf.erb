@@ -72,7 +72,7 @@ filter <%= name %> {
 <% @log.each do |name, config| -%>
 log {
   <% config.each do |element, values| -%>
-  <% values.each do |value| -%>
+  <% Array(values).each do |value| -%>
   <%= element %>(<%= value %>);
   <% end -%>
   <% end -%>

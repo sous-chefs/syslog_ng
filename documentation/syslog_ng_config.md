@@ -41,3 +41,14 @@ syslog_ng_config_global '/etc/syslog-ng/syslog-ng.conf' do
   action :create
 end
 ```
+
+## Instance paths
+
+The default file follows `config_directory`. Set `directory_mode` to override
+the mode on fragment directories. Missing parent directories are created.
+The delete action removes the selected configuration file. Deleting a
+fragment also removes its disabled counterpart. Parser and template removal
+does not need the original settings.
+
+Repeated includes keep their first occurrence. Log paths accept a single
+reference or a list. Boolean option values render as yes or no.

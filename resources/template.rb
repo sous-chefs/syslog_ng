@@ -48,7 +48,7 @@ property :description, String,
           description: 'Unparsed description to add to the configuration file'
 
 property :template_expression, String,
-          required: true,
+          required: [:create],
           description: 'Template expression'
 
 property :template_escape, [true, false],
@@ -93,8 +93,10 @@ action :create do
 end
 
 action :delete do
-  file config_file do
-    action :delete
+  [config_file, config_file_disabled].each do |path|
+    file path do
+      action :delete
+    end
   end
 end
 

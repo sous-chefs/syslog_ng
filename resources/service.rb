@@ -17,6 +17,7 @@
 # limitations under the License.
 
 unified_mode true
+default_action :start
 
 include SyslogNg::Cookbook::GeneralHelpers
 
@@ -37,35 +38,31 @@ property :config_test_fail_action, Symbol,
           default: :raise,
           description: 'Action to perform upon configuration test failure.'
 
-action_class do
-  def do_service_action(resource_action)
-    if %i(start restart reload).include?(resource_action)
-      begin
-        if new_resource.config_test
-          log "Performing pre-#{resource_action} configuration test"
-          cmd = Mixlib::ShellOut.new("#{syslog_ng_binary} -s")
-          cmd.run_command.error!
-          Chef::Log.info("Configuration test passed, creating #{new_resource.service_name} #{new_resource.declared_type} resource with action #{resource_action}")
-        else
-          Chef::Log.info("Configuration test disabled, creating #{new_resource.service_name} #{new_resource.declared_type} resource with action #{resource_action}")
-        end
+property :binary_path, String, default: lazy { syslog_ng_binary }
+property :config_test_timeout, Integer, callbacks: { 'must be positive' => proc(&:positive?) }
 
-        declare_resource(:service, new_resource.service_name.delete_suffix('.service')) { action(resource_action) }
-      rescue Mixlib::ShellOut::ShellCommandFailed
-        if new_resource.config_test_fail_action.eql?(:log)
-          Chef::Log.error("Configuration test failed, #{new_resource.service_name} #{resource_action} action aborted!\n\n" \
-                          "Error\n-----\n#{cmd.stderr}")
-        else
-          raise "Configuration test failed, #{new_resource.service_name} #{resource_action} action aborted!\n\n" \
-                "Error\n-----\nAction: #{resource_action}\n#{cmd.stderr}"
-        end
-      end
-    else
-      declare_resource(:service, new_resource.service_name.delete_suffix('.service')) { action(resource_action) }
-    end
+action_class do
+  def valid_configuration?
+    options = { timeout: new_resource.config_test_timeout }.compact
+    cmd = Mixlib::ShellOut.new(new_resource.binary_path, '-s', '-f', new_resource.config_file, **options)
+    cmd.run_command.error!
+    true
+  rescue Mixlib::ShellOut::ShellCommandFailed, Mixlib::ShellOut::CommandTimeout => e
+    message = "Configuration test failed, #{new_resource.service_name} action aborted! #{e.message}"
+    raise message if new_resource.config_test_fail_action == :raise
+    Chef::Log.error(message)
+    false
   end
 end
 
-%i(start stop restart reload enable disable).each do |action_type|
-  send(:action, action_type) { do_service_action(action) }
+action :test do
+  valid_configuration?
+end
+
+%i(start stop restart reload enable disable).each do |operation|
+  action operation do
+    next if %i(start restart reload).include?(operation) && new_resource.config_test && !valid_configuration?
+
+    declare_resource(:service, new_resource.service_name.delete_suffix('.service')) { action(operation) }
+  end
 end

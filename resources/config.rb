@@ -21,11 +21,13 @@ unified_mode true
 include SyslogNg::Cookbook::GeneralHelpers
 
 property :config_file, String,
-          default: lazy { "#{syslog_ng_config_dir}/syslog-ng.conf" },
+          default: lazy { "#{config_directory}/syslog-ng.conf" },
           description: 'The path to the Syslog-NG server configuration on disk'
 
 property :config_directory, String,
           default: lazy { syslog_ng_config_dir }
+
+property :directory_mode, String, regex: /\A0[0-7]{3}\z/
 
 property :config_version, [String, Float],
           default: lazy { syslog_ng_installed_version },
@@ -91,6 +93,8 @@ action :create do
     directory "#{new_resource.config_directory}/#{directory}" do
       owner new_resource.owner
       group new_resource.group
+      mode new_resource.directory_mode if new_resource.directory_mode
+      recursive true
 
       action :create
     end
@@ -113,9 +117,9 @@ action :create do
       destination: new_resource.destination,
       filter: new_resource.filter,
       log: new_resource.log,
-      preinclude: new_resource.preinclude,
+      preinclude: new_resource.preinclude.uniq,
       config_dirs: syslog_ng_config_dirs,
-      include: new_resource.include
+      include: new_resource.include.uniq - new_resource.preinclude
     )
     helpers(SyslogNg::Cookbook::SourceDestinationHelpers)
     helpers(SyslogNg::Cookbook::FilterHelpers)
@@ -125,7 +129,7 @@ action :create do
 end
 
 action :delete do
-  file new_resource.name do
+  file new_resource.config_file do
     action :delete
   end
 end

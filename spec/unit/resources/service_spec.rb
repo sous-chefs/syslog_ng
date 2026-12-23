@@ -31,7 +31,7 @@ describe 'syslog_ng_source' do
 
     before do
       dbl = double(run_command: double(error!: nil), stdout: 'expected output')
-      allow(Mixlib::ShellOut).to receive(:new).with('/usr/sbin/syslog-ng -s').and_return(dbl)
+      allow(Mixlib::ShellOut).to receive(:new).with('/usr/sbin/syslog-ng', '-s', '-f', '/etc/syslog-ng/syslog-ng.conf').and_return(dbl)
     end
 
     describe 'enables and starts service' do
