@@ -18,6 +18,7 @@
 
 syslog_ng_config '/etc/syslog-ng/syslog-ng.conf' do
   sensitive false
+  directory_mode '0750'
   notifies :restart, 'syslog_ng_service[syslog-ng]', :delayed
   action :create
 end

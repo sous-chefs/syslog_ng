@@ -111,8 +111,10 @@ action :create do
 end
 
 action :delete do
-  file config_file do
-    action :delete
+  [config_file, config_file_disabled].each do |path|
+    file path do
+      action :delete
+    end
   end
 end
 

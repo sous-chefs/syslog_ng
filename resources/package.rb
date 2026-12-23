@@ -40,9 +40,9 @@ unified_mode true
 
 action_class do
   def do_package_action(action)
-    yum_epel 'default' if platform?('redhat', 'centos', 'amazon', 'scientific')
+    yum_epel 'default' if action != :remove && platform?('redhat', 'centos', 'amazon', 'scientific')
 
-    packages = new_resource.packages.dup
+    packages = new_resource.packages.uniq
     raise 'No packages found for installation!' if packages.empty?
     log "Found #{packages.count} packages to #{action}"
 
@@ -51,6 +51,8 @@ action_class do
       new_resource.packages_exclude.each { |exlpkg| packages.delete_if { |p| p.match?(exlpkg) } }
       log "There are #{packages.count} packages to #{action} after exclusion"
     end
+
+    return if packages.empty?
 
     package 'syslog-ng' do
       package_name packages

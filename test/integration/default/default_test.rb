@@ -26,5 +26,6 @@ end
 %w(destination.d filter.d log.d source.d).each do |conf_dir|
   describe directory("/etc/syslog-ng/#{conf_dir}") do
     it { should exist }
+    its('mode') { should cmp '0750' }
   end
 end

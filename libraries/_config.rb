@@ -29,6 +29,9 @@ module SyslogNg
 
     module ConfigHelpers
       def format_parameter_value(value)
+        return 'yes' if value == true
+        return 'no' if value == false
+
         log_chef(:debug, "Receieved value to format: #{value} as #{value.class}.")
         if value.is_a?(String)
           if %w(yes YES no NO on ON off OFF).include?(value) || value.empty? || value.match?(SYSLOG_NG_FORMATTED_PARAMETER_REGEX) || ip_address?(value)

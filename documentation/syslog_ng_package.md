@@ -45,3 +45,6 @@ syslog_ng_install '' do
   action :remove
 end
 ```
+
+Repeated packages are installed once. If exclusions remove every package,
+the package operation is skipped. Removal does not enable EPEL.
