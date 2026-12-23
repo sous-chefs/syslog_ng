@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [3.1.0](https://github.com/sous-chefs/syslog_ng/compare/v3.0.10...v3.1.0) (2026-12-23)
+
+
+### Features
+
+* manage syslog-ng fragments and validate service configuration ([#103](https://github.com/sous-chefs/syslog_ng/issues/103)) ([5db8ca7](https://github.com/sous-chefs/syslog_ng/commit/5db8ca749ef0b7ea49ee8bc51b9d9b3fbb84fd01))
+
 ## [3.0.10](https://github.com/sous-chefs/syslog_ng/compare/v3.0.9...v3.0.10) (2026-08-15)
 
 
